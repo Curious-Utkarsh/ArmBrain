@@ -1,4 +1,4 @@
-"""ArmBrain grasp (v0.3, Day 4) — "what is the gripper holding?" from motor current and finger opening.
+"""ArmBrain grasp (v0.3 Day 4 → v0.4 Day 5) — "what is the gripper holding?" from motor current and finger opening.
 
 Classes: 0 = empty (fingers closed on nothing), 1 = small object, 2 = large object.
 Features: gripper motor current (A) and finger opening (mm), both read from the servo every control tick.
@@ -9,7 +9,8 @@ Model: softmax regression (multinomial logistic regression), written in NumPy:
     loss = cross-entropy = −mean log p[true class]
     gradient: dz = (p − onehot) / N  →  dW = X_scaledᵀ @ dz,  db = sum of dz
 Inputs are standardised with the TRAINING mean/std (Day 2), stored in the detector.
-Day 5 compares this with scikit-learn baselines (grasp v1).
+Day 5 (grasp v1): `compare_baselines` races it against scikit-learn's classical classifiers on a
+proper train / validation / test split.
 """
 from __future__ import annotations
 
@@ -79,6 +80,43 @@ class GraspDetector:
         return self.predict_proba(X).argmax(axis=-1)
 
 
+def split(X, y, val: float = 0.2, test: float = 0.2, seed: int = 0):
+    """Shuffle once, then cut into train / validation / test (60 / 20 / 20 by default)."""
+    idx = np.random.default_rng(seed).permutation(len(y))
+    n_te, n_va = int(len(y) * test), int(len(y) * val)
+    te, va, tr = idx[:n_te], idx[n_te:n_te + n_va], idx[n_te + n_va:]
+    return X[tr], y[tr], X[va], y[va], X[te], y[te]
+
+
+def compare_baselines(X, y, seed: int = 0):
+    """grasp v1: our softmax regression vs scikit-learn baselines. Returns {name: (val_acc, test_acc)}.
+
+    Models are chosen on VALIDATION accuracy; the test set is looked at once, at the end.
+    Scale-sensitive models (logistic regression, k-NN) get a StandardScaler in a Pipeline, which stores the
+    training mean/std exactly like GraspDetector does.
+    """
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.neighbors import KNeighborsClassifier
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.tree import DecisionTreeClassifier
+
+    Xtr, ytr, Xva, yva, Xte, yte = split(X, y, seed=seed)
+    models = {
+        "ArmBrain GraspDetector": GraspDetector(),
+        "sklearn LogisticRegression": make_pipeline(StandardScaler(), LogisticRegression()),
+        "k-NN (k = 5)": make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5)),
+        "decision tree (depth 3)": DecisionTreeClassifier(max_depth=3, random_state=seed),
+        "random forest (100 trees)": RandomForestClassifier(n_estimators=100, random_state=seed),
+    }
+    out = {}
+    for name, m in models.items():
+        m.fit(Xtr, ytr)
+        out[name] = (float(np.mean(m.predict(Xva) == yva)), float(np.mean(m.predict(Xte) == yte)))
+    return out
+
+
 if __name__ == "__main__":
     X, y = make_grasp_log()
     det = GraspDetector().fit(X[:450], y[:450])
@@ -89,3 +127,11 @@ if __name__ == "__main__":
         p = det.predict_proba([reading])[0]
         print(f"  current {reading[0]:.2f} A, opening {reading[1]:4.1f} mm → " +
               "  ".join(f"{c} {q:.2f}" for c, q in zip(CLASSES, p)) + f"   → {CLASSES[p.argmax()]}")
+    try:                                    # Day 5 part: needs scikit-learn
+        import sklearn  # noqa: F401
+    except ImportError:
+        print("grasp v1: install scikit-learn (Day 5) to race the baselines")
+    else:
+        print("grasp v1: our detector vs the classical baselines (validation / test)")
+        for name, (va, te) in compare_baselines(X, y).items():
+            print(f"  {name:28s} {va:6.1%}   {te:6.1%}")
