@@ -7,10 +7,11 @@ Plan and day-by-day modules: [`../CURRICULUM.md`](../CURRICULUM.md) (section "Th
 |---|---|---|---|---|
 | v0.0 | 1 | `armbrain/calib.py` | learns a motor's PWM→speed gain from logged data by gradient descent | ✅ |
 | v0.1 | 2 | `calib.py` v1 | `fit_gain_offset`: gain + offset → dead-band, with feature scaling (24 steps) | ✅ |
-| v0.2 | 3 | `kinematics.py` | arm forward kinematics with matrices | ⏳ |
+| v0.2 | 3 | `armbrain/kinematics.py` | planar n-link forward kinematics with rotation matrices, batched (`fk_planar`, `tip`, `workspace`) | ✅ |
 | … | … | … | see the curriculum | ⏳ |
 
 Run (from the repo root, venv active):
 ```bash
 cd fast-track/armbrain && python -m armbrain.calib
+cd fast-track/armbrain && python -m armbrain.kinematics   # Day 3, needs numpy
 ```
