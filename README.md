@@ -18,7 +18,7 @@ engine:  grad.py (autograd, the reference)  ──►  nn.py (MLP)  ──►  D
 | v0.3 | 4 | `armbrain/grasp.py` | empty / small / large object from gripper current + opening: softmax regression with stored mean/std (`make_grasp_log`, `GraspDetector`) | ✅ |
 | v0.4 | 5 | `grasp.py` v1 | `split` (60/20/20 train/val/test) + `compare_baselines`: our detector vs sklearn LogisticRegression, k-NN, tree, random forest | ✅ |
 | v0.5 | 6 | `armbrain/grad.py` + `armbrain/nn.py` | own autograd engine (`Value`, topological backward, `+=` rule, `numeric_grad`) + Neuron / Layer / MLP / `mse` on top of it | ✅ |
-| v0.6 | 7 | `armbrain/fk_net.py` | NumPy MLP 2→64→64→2 with hand-written matrix backprop (checked against `grad.py` to 1e-17) learns the arm's FK from 2,000 poses (1.4 mm test error); `ik()` = gradient descent on the input θ (1.6 mm on the real arm); `ik_analytic` reference | ✅ |
+| v0.6 | 7 | `armbrain/fk_net.py` | NumPy MLP 2→64→64→2 with hand-written matrix backprop (identical to `grad.py` up to rounding, < 1e-15) learns the arm's FK from 2,000 poses (1.4 mm test error); `ik()` = gradient descent on the input θ (1.6 mm on the real arm); `ik_analytic` reference | ✅ |
 | … | … | see the curriculum | ⏳ |
 
 Run (from the repo root, venv active):
