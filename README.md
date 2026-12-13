@@ -26,7 +26,7 @@ engine:  grad.py (autograd, the reference)  ──►  nn.py (MLP)  ──►  n
 ## Install and run
 Python 3.11+.
 ```bash
-git clone https://github.com/<your-user>/armbrain && cd armbrain
+git clone https://github.com/Curious-Utkarsh/armbrain && cd armbrain
 uv venv -p 3.12 && source .venv/bin/activate      # or python -m venv .venv
 uv pip install -e ".[all]"                        # numpy, scikit-learn, torch 2.15 (CPU works; GPU needs NVIDIA driver ≥ 580)
 python -m armbrain.calib          # Day 1–2: motor gain + dead-band by gradient descent
