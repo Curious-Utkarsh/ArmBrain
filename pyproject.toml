@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "armbrain"
+version = "0.7.0"
+description = "A robot arm's brain, built from scratch in 40 days: autograd, MLPs, learned kinematics and IK, then PyTorch, tested against the from-scratch versions."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.5"]
+torch = ["torch>=2.15"]
+test = ["pytest>=8"]
+all = ["scikit-learn>=1.5", "torch>=2.15", "pytest>=8"]
+
+[tool.setuptools]
+packages = ["armbrain"]

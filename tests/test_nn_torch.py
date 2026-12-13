@@ -1,6 +1,6 @@
 """Day 8: PyTorch (nn_torch) must agree with our own engine (grad.py + nn.py) and with fk_net's hand-written backprop.
 
-Run:  cd fast-track/armbrain && python -m tests.test_nn_torch      (or: python -m pytest tests/)
+Run (from the armbrain folder):  python -m tests.test_nn_torch      (or: python -m pytest tests/)
 """
 import numpy as np
 import torch

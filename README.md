@@ -1,7 +1,8 @@
 # ArmBrain — a robot arm's brain, built from scratch in 40 days
 
-Kumar Utkarsh's fast-track project. One package that grows every day, from a one-number gradient-descent calibrator (Day 1) to a language-commanded SO-101 arm running a learned policy (Day 36).
-Plan and day-by-day modules: [`../CURRICULUM.md`](../CURRICULUM.md) (section "The project spine").
+Kumar Utkarsh's learning project. One Python package that grows every day of a 40-day AI + robotics fast track, from a one-number gradient-descent calibrator (Day 1) to a language-commanded SO-101 arm running a learned policy (Day 36), later ported to an OpenArm.
+
+The rule: no black boxes. Every piece is first written from scratch (pure Python, then NumPy), checked against a slower version that is obviously right, and only then swapped for a library (PyTorch from Day 8, tested to give the same numbers).
 
 ## How the pieces fit (README v0.1, Day 7)
 ```
@@ -22,14 +23,21 @@ engine:  grad.py (autograd, the reference)  ──►  nn.py (MLP)  ──►  n
 | v0.7 | 8 | `armbrain/nn_torch.py` (= nn v1) + `tests/test_nn_torch.py` | PyTorch versions: `mlp`, `from_value_mlp`, `FKNetTorch`, `train_fk` (5-line loop), `ik_torch` (autograd on θ); test proves PyTorch == `grad.py`/`nn.py` and == `fk_net`'s hand backprop (< 1e-12) | ✅ |
 | … | … | see the curriculum | ⏳ |
 
-Run (from the repo root, venv active):
+## Install and run
+Python 3.11+.
 ```bash
-cd fast-track/armbrain && python -m armbrain.calib
-cd fast-track/armbrain && python -m armbrain.kinematics   # Day 3, needs numpy
-cd fast-track/armbrain && python -m armbrain.grasp        # Day 4–5 (Day 5 part needs scikit-learn)
-python fast-track/code/day06/neural_net.py all            # Day 6: grad.py + nn.py in action (pure Python)
-cd fast-track/armbrain && python -m armbrain.fk_net       # Day 7: learned FK + check against grad.py
-python fast-track/code/day07/arm_brain_week1.py all       # Day 7: recap, IK, data experiment
-cd fast-track/armbrain && python -m tests.test_nn_torch   # Day 8: PyTorch == our engines (needs torch 2.15.0)
-python fast-track/code/day08/pytorch_day.py all           # Day 8: tensors, autograd, nn.Module, arm, CPU vs GPU
+git clone https://github.com/<your-user>/armbrain && cd armbrain
+uv venv -p 3.12 && source .venv/bin/activate      # or python -m venv .venv
+uv pip install -e ".[all]"                        # numpy, scikit-learn, torch 2.15 (CPU works; GPU needs NVIDIA driver ≥ 580)
+python -m armbrain.calib          # Day 1–2: motor gain + dead-band by gradient descent
+python -m armbrain.kinematics     # Day 3: forward kinematics, batched
+python -m armbrain.grasp          # Day 4–5: grasp classifier vs scikit-learn baselines
+python -m armbrain.fk_net         # Day 7: a network learns the arm, then IK by gradient descent on θ
+python -m pytest tests/           # Day 8: PyTorch == our own autograd engine (< 1e-12)
 ```
+`grad.py` and `nn.py` need nothing but the standard library.
+
+## Status
+Toy-sized on purpose: a simulated 2-link planar arm and synthetic logs so far. Real SO-101 data arrives in the robot-learning weeks. Issues and suggestions welcome.
+
+License: MIT.
